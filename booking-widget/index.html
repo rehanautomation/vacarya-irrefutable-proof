@@ -235,6 +235,15 @@ const TRK = (() => {
   if (!t.fbc && t.fbclid) t.fbc = 'fb.1.' + Date.now() + '.' + t.fbclid;
   return t;
 })();
+// first-time visitors: the parent's Meta pixel sets _fbp/_fbc a moment after the box loads, so embed.js sends them when they appear
+window.addEventListener('message', e => {
+  if (!embedded || e.source !== window.parent) return;
+  const d = e.data || {};
+  if (!d.vbTrk) return;
+  const ok = v => typeof v === 'string' && /^fb\.\d\.\d+\.[\w.-]{3,400}$/.test(v);
+  if (ok(d.fbp)) TRK.fbp = d.fbp;
+  if (ok(d.fbc)) TRK.fbc = d.fbc;
+});
 // browser pixel on the parent page, same event_id as the server (Meta dedups the pair)
 const pixel = (event, id) => { if (id) tell({ type: 'pixel', event: event, id: id }); };
 if (TEST) $('testbar').classList.remove('hide');

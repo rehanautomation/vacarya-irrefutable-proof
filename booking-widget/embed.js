@@ -35,6 +35,17 @@
   frame.style.cssText = 'display:block;width:100%;height:520px;border:0;overflow:hidden;background:transparent';
   holder.appendChild(frame);
 
+  // first-time visitors: the Meta pixel sets _fbp/_fbc after this script runs -> send them to the box when they appear (20 s)
+  var sent = '', tries = 0;
+  var push = function () {
+    var v = ck('_fbp') + '|' + ck('_fbc');
+    if (v !== '|' && v !== sent) {
+      try { frame.contentWindow.postMessage({ vbTrk: 1, fbp: ck('_fbp'), fbc: ck('_fbc') }, base.origin); sent = v; } catch (err) {}
+    }
+    if (++tries < 40) setTimeout(push, 500);
+  };
+  frame.addEventListener('load', function () { sent = ''; push(); });
+
   var ALLOWED = /^https:\/\/([a-z0-9-]+\.)*(vacaryastr\.com|hostvacarya\.com|stayvacarya\.com)(\/|$)/i;
   window.addEventListener('message', function (e) {
     if (e.origin !== base.origin || e.source !== frame.contentWindow) return;
