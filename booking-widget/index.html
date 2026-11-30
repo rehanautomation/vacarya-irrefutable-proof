@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Book a Call | Vacarya</title>
+<link rel="icon" href="https://hostvacarya.com/wp-content/uploads/2025/10/vacarya-favicon-light-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Vacarya booking widget: 1-to-1 copy of the iClosed scheduler flow, in Vacarya blue.
+   Step 1 phone + name -> form grows open in place (email + questions) -> Continue
+   -> bad lead: /training | good lead: pick a time -> GHL Strategy Call calendar -> /call-confirmation */
+:root{color-scheme:light;--blue:#0096D1;--navy:#062F65;--ink:#111827;--txt:#374151;--mute:#6b7280;--faint:#9ca3af;--line:#e5e7eb;--field:#f9fafb;--soft:#e6f6fc}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:transparent}
+body{color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.standalone{background:#f8fafc}
+.wrap{max-width:820px;margin:0 auto}
+body.standalone .wrap{margin:24px auto 40px;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.steps{display:flex;justify-content:center;gap:24px;padding:14px;border-bottom:1px solid var(--line);font-size:14px;color:var(--faint)}
+.steps span{display:flex;align-items:center;gap:8px}
+.steps i{width:7px;height:7px;border-radius:50%;background:#d1d5db}
+.steps .on{color:var(--ink)}.steps .on i{background:var(--blue)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.left{padding:26px 24px 24px;border-right:1px solid var(--line)}
+.right{padding:22px 24px;position:relative}
+h1{font-size:20px;line-height:1.3;margin:0 0 8px;font-weight:600;color:var(--ink)}
+.desc{color:#4b5563;margin:0 0 14px;font-size:14px}
+.f{position:relative;margin-bottom:16px}
+input[type=text],input[type=email],textarea{width:100%;font:inherit;font-size:16px;padding:10px 14px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none}
+textarea{height:auto;min-height:80px;resize:vertical}
+input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;background:var(--field)}
+::placeholder{color:#6b7280}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.phone{display:flex;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);transition:border-color .15s,box-shadow .15s}
+.phone:focus-within{border-color:#374151;box-shadow:0 0 0 1px #374151}
+.ccw{position:relative;display:flex;align-items:center;gap:4px;padding:0 10px;border-right:1px solid var(--line);cursor:pointer;color:var(--txt);font-size:16px;flex:none}
+.ccw select{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px;width:100%}
+.dial{display:flex;align-items:center;padding-left:12px;font-size:16px;color:var(--ink);flex:none}
+.phone input{border:0!important;box-shadow:none!important;background:transparent;height:42px;padding-left:6px}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{border-color:var(--line);box-shadow:none}50%{border-color:#374151;box-shadow:0 0 0 1px #374151}}
+.bad input,.bad.phone,.bad textarea,input.bad,textarea.bad{border-color:#ef4444!important;box-shadow:0 0 0 1px #ef4444!important}
+.req{display:none;color:#ef4444;font-size:12px;margin-top:4px}
+.bad~.req,.f.badf .req{display:block}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s ease}
+.more>div{overflow:hidden;opacity:0;transition:opacity .35s ease .1s}
+.open .more{grid-template-rows:1fr}.open .more>div{opacity:1}
+.q{font-weight:500;font-size:14px;color:var(--ink);margin:2px 0 8px}
+.q b{color:#ef4444;font-weight:500}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:14px;background:#fff;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#9ca3af}.opt input{accent-color:var(--blue);width:16px;height:16px;margin:0;flex:none}
+.opt.sel{border-color:var(--blue);background:var(--soft)}
+.grp.badf .opt{border-color:#fca5a5}
+.btn{width:100%;border:0;border-radius:6px;background:var(--blue);color:#fff;font:600 15px Inter,sans-serif;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
+.btn:hover{background:#0087bd}.btn:disabled{opacity:.7;cursor:wait}
+.btn svg{width:16px;height:16px}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.small{font-size:12px;color:var(--txt);margin:16px 0 0;line-height:1.6}
+.msg{display:none;font-size:13px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:8px 10px;margin:0 0 12px}
+.msg.show{display:block}
+.back{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:0;margin-bottom:12px;display:flex;align-items:center;gap:4px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.calhead b{font-weight:500;font-size:17px;color:var(--ink)}
+.nav{display:flex;gap:8px}.nav button{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;color:var(--txt);display:grid;place-items:center;font-size:16px}
+.nav button:disabled{opacity:.4;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:8px;text-align:center}
+.dow{font-size:11px;font-weight:600;color:var(--faint);padding:4px 0 6px}
+.day{height:44px;width:44px;margin:auto;border:0;background:none;border-radius:8px;font:inherit;font-size:16px;color:var(--faint);position:relative;padding:0}
+.day.av{background:var(--soft);color:var(--blue);font-weight:600;cursor:pointer}
+.day.av::after{content:"";position:absolute;bottom:6px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--blue)}
+.day.av:hover{background:#cceefa}.day.pick{background:var(--blue)!important;color:#fff!important}.day.pick::after{background:#fff}
+.locked .calhead b{color:var(--faint)}
+.locked .day.av{opacity:.55;cursor:default;font-weight:500}
+.locked .day.av:hover{background:var(--soft)}
+.tip{display:none;position:absolute;left:50%;top:190px;transform:translate(-50%,-50%);background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:12px 22px;text-align:center;font-size:14px;color:var(--ink);width:270px;max-width:86%}
+.locked .tip{display:block}
+.tz{font-size:13px;color:var(--mute);margin-top:16px;display:flex;align-items:center;gap:6px}
+.meta{font-size:14px;color:var(--txt);display:grid;gap:6px;margin:0 0 18px}
+.meta span{display:flex;align-items:center;gap:8px}
+.meta svg{width:16px;height:16px;color:var(--mute);flex:none}
+.slots h3{font-size:14px;font-weight:600;margin:0 0 10px}
+.slot{display:flex;gap:8px;margin-bottom:8px}
+.slot button{flex:1;height:44px;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;font:600 14px Inter,sans-serif;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.slot button:hover{background:var(--soft)}
+.slot.sel button.t{background:#4b5563;border-color:#4b5563;color:#fff}
+.slot .c{display:none;background:var(--blue)!important;color:#fff!important}
+.slot.sel .c{display:flex}
+.empty{color:var(--mute);font-size:14px}
+.loading{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+.loading .spin{border-color:#cceefa;border-top-color:var(--blue)}
+.done{padding:44px 24px;text-align:center}
+.check{width:56px;height:56px;border-radius:50%;background:var(--soft);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}
+.done h2{margin:0 0 6px;font-size:22px;color:var(--ink)}
+.done p{color:#4b5563;margin:4px 0}
+.hide{display:none!important}
+.testbar{font-size:12px;color:#92400e;background:#fffbeb;border-bottom:1px solid #fde68a;padding:6px 12px;text-align:center}
+@media(max-width:720px){.body{grid-template-columns:1fr}.left{border-right:0;border-bottom:1px solid var(--line)}.steps{gap:14px;font-size:13px}.row2{gap:12px}.day{width:40px;height:40px}
+  .body.picking .right{order:-1;border-bottom:1px solid var(--line)}.body.picking .left{border-bottom:0}}
+@media(max-width:380px){.left,.right{padding-left:16px;padding-right:16px}.day{width:36px;height:36px;font-size:15px}.row2{grid-template-columns:1fr;gap:0}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;border-color:#374151}.more,.more>div{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+  <div class="testbar hide" id="testbar">TEST MODE: leads are tagged as test. Booking still makes a real appointment.</div>
+  <div class="steps" id="steps"><span class="on" id="s1"><i></i>Fill out the form</span><span id="s2"><i></i>Book your event</span></div>
+
+  <div class="body" id="main">
+    <div class="left">
+      <form id="form" novalidate>
+        <h1>Vacarya Strategy Call</h1>
+        <p class="desc">On this call, we'll dive deep into your situation and determine if we're the right fit to work together.</p>
+
+        <div class="f">
+          <div class="phone pulse" id="phbox">
+            <label class="ccw"><span id="flag"></span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><select id="cc" aria-label="Country code"></select></label>
+            <span class="dial" id="dial"></span>
+            <input type="text" inputmode="tel" id="ph" placeholder="Phone number here" autocomplete="tel-national">
+          </div>
+          <div class="req">Please enter a valid phone number</div>
+        </div>
+        <div class="row2">
+          <div class="f"><input type="text" id="fn" placeholder="First name *" autocomplete="given-name"><div class="req">Required</div></div>
+          <div class="f"><input type="text" id="ln" placeholder="Last name *" autocomplete="family-name"><div class="req">Required</div></div>
+        </div>
+
+        <div class="more"><div>
+          <div class="f"><input type="email" id="em" placeholder="Email *" autocomplete="email"><div class="req">Please enter a valid email</div></div>
+          <div class="f grp" id="gcap"><div class="q">Provided this fits your goals, how much capital would you have available to move forward with? <b>*</b></div><div id="qcap"></div><div class="req">Required</div></div>
+          <div class="f grp" id="gtl"><div class="q">What timeline would you be working with? <b>*</b></div><div id="qtime"></div><div class="req">Required</div></div>
+          <div class="f"><div class="q">What's the biggest question you'd need answered to make an informed decision? We'll make sure you get a clear answer. <b>*</b></div><textarea id="big"></textarea><div class="req">Required</div></div>
+          <div class="f grp" id="gok"><div class="q">Our team prepares for every call ahead of time. Will you give us advance notice if your schedule changes? <b>*</b></div><label class="opt"><input type="checkbox" id="ok"> Yes, I will</label><div class="req">Required</div></div>
+        </div></div>
+
+        <div class="msg" id="formmsg">Something went wrong. Please try again.</div>
+        <button class="btn" type="submit" id="go">Continue <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3l5 5-5 5"/></svg></button>
+        <p class="small">By entering your information, you consent to your data being saved by Vacarya and to being contacted about your call.</p>
+      </form>
+
+      <div id="pick" class="hide">
+        <button type="button" class="back" id="back">‹ Back</button>
+        <h1>Vacarya Strategy Call</h1>
+        <div class="meta">
+          <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>45 min</span>
+          <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="4" width="9" height="8" rx="1.5"/><path d="M10.5 7l4-2v6l-4-2"/></svg>Video call details sent after booking</span>
+        </div>
+        <div class="msg" id="pickmsg"></div>
+        <div class="slots" id="slots"></div>
+      </div>
+    </div>
+
+    <div class="right locked" id="right">
+      <div class="calhead"><b id="mon"></b><div class="nav"><button id="prev" type="button" aria-label="Previous month">‹</button><button id="next" type="button" aria-label="Next month">›</button></div></div>
+      <div class="grid" id="grid"></div>
+      <div class="tz" id="tz"></div>
+      <div class="tip">Please fill out the form before choosing your time slot.</div>
+    </div>
+  </div>
+
+  <div class="done hide" id="bye">
+    <div class="check"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="byeh">One moment…</h2>
+    <p id="byep">Taking you to the next page.</p>
+  </div>
+</div>
+</div>
+
+<script>
+{
+// ---------- settings ----------
+const API = 'https://stayvacarya.app.n8n.cloud/webhook/booking-widget/';
+const TRAINING = 'https://vacaryastr.com/training';
+const CONFIRM = 'https://vacaryastr.com/call-confirmation';
+const CAP = ['Less than $40K', '$40K to $100K', '$100K to $250K', '$250K+'];
+const TIME = ['Within 30 days', '1 to 3 months', '3 to 6 months', 'Still exploring my options'];
+const CC = [['US','🇺🇸',1,'United States'],['CA','🇨🇦',1,'Canada'],['GB','🇬🇧',44,'United Kingdom'],['AU','🇦🇺',61,'Australia'],['NZ','🇳🇿',64,'New Zealand'],['AE','🇦🇪',971,'UAE'],['DE','🇩🇪',49,'Germany'],['FR','🇫🇷',33,'France'],['IE','🇮🇪',353,'Ireland'],['IN','🇮🇳',91,'India'],['PK','🇵🇰',92,'Pakistan'],['MX','🇲🇽',52,'Mexico'],['BR','🇧🇷',55,'Brazil'],['SG','🇸🇬',65,'Singapore'],['ZA','🇿🇦',27,'South Africa']];
+
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const embedded = window.parent !== window;
+const TEST = qs.get('test') === '1';
+const VARIANT = TEST ? 'test' : ((qs.get('v') || 'bk2').replace(/[^\w-]/g, '').slice(0, 20) || 'bk2');
+if (!embedded) document.body.classList.add('standalone');
+if (TEST) $('testbar').classList.remove('hide');
+
+// ---------- talk to n8n ----------
+async function api(path, data) {
+  const r = await fetch(API + path, { method: 'POST', body: new URLSearchParams({ d: JSON.stringify(data) }) });
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+// tell the parent page (embed.js) to resize / redirect
+function tell(msg) { if (embedded) try { window.parent.postMessage(Object.assign({ vb: 1 }, msg), '*'); } catch (e) {} }
+function goTo(url) {
+  if (!embedded) { location.href = url; return; }
+  tell({ type: 'redirect', url: url });
+  setTimeout(function () { try { window.top.location.href = url; } catch (e) {} }, 1500);
+}
+if (embedded && 'ResizeObserver' in window) new ResizeObserver(function () { tell({ type: 'height', h: Math.ceil(document.documentElement.scrollHeight) }); }).observe(document.body);
+
+// ---------- questions ----------
+const opts = (name, arr) => arr.map(t => '<label class="opt"><input type="radio" name="' + name + '" value="' + t + '"> ' + t + '</label>').join('');
+$('qcap').innerHTML = opts('cap', CAP); $('qtime').innerHTML = opts('tl', TIME);
+const tick = () => document.querySelectorAll('.opt input').forEach(x => x.parentElement.classList.toggle('sel', x.checked));
+document.querySelectorAll('.opt input[type=radio]').forEach(r => r.addEventListener('change', () => { tick(); r.closest('.grp').classList.remove('badf'); }));
+
+// ---------- time zone + country ----------
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Toronto';
+$('tz').innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13"/></svg>';
+$('tz').appendChild(document.createTextNode(tz.replace(/_/g, ' ')));
+$('cc').innerHTML = CC.map((c, i) => '<option value="' + i + '">' + c[1] + ' ' + c[3] + ' +' + c[2] + '</option>').join('');
+const guess = /Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal|Regina|St_Johns/.test(tz) ? 1 : /London/.test(tz) ? 2 : /Australia/.test(tz) ? 3 : /Auckland/.test(tz) ? 4 : /Dubai/.test(tz) ? 5 : /Berlin/.test(tz) ? 6 : /Paris/.test(tz) ? 7 : /Dublin/.test(tz) ? 8 : /Kolkata|Calcutta/.test(tz) ? 9 : /Karachi/.test(tz) ? 10 : /Mexico/.test(tz) ? 11 : /Sao_Paulo/.test(tz) ? 12 : /Singapore/.test(tz) ? 13 : /Johannesburg/.test(tz) ? 14 : 0;
+const showCC = () => { const c = CC[$('cc').value]; $('flag').textContent = c[1]; $('dial').textContent = '+' + c[2]; };
+$('cc').addEventListener('change', () => { showCC(); $('ph').focus(); });
+$('cc').value = guess; showCC();
+
+// ---------- calendar ----------
+const pad = n => String(n).padStart(2, '0');
+const partsNow = (() => { const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(x => p[x.type] = x.value); return p; })();
+const todayY = +partsNow.year, todayM = +partsNow.month - 1;
+let viewY = todayY, viewM = todayM;
+let days = {}, slotsLoaded = false, slotsPromise = null, picked = null, slotIdx = null, stage = 's1', contactId = '';
+const monthName = (y, m) => new Date(Date.UTC(y, m, 15)).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dayLong = k => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }); };
+const fmtTime = iso => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz });
+
+function cal() {
+  $('mon').textContent = monthName(viewY, viewM);
+  const first = new Date(Date.UTC(viewY, viewM, 1)).getUTCDay(), count = new Date(Date.UTC(viewY, viewM + 1, 0)).getUTCDate();
+  let h = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x => '<div class="dow">' + x.toUpperCase() + '</div>').join('');
+  for (let i = 0; i < first; i++) h += '<div></div>';
+  for (let i = 1; i <= count; i++) {
+    const k = viewY + '-' + pad(viewM + 1) + '-' + pad(i), av = !!(days[k] && days[k].length);
+    h += '<button type="button" class="day' + (av ? ' av' : '') + (picked === k && stage === 'pick' ? ' pick' : '') + '" ' + (av ? 'data-k="' + k + '"' : 'disabled') + '>' + i + '</button>';
+  }
+  $('grid').innerHTML = h;
+  const locked = stage !== 'pick';
+  $('prev').disabled = locked || (viewY === todayY && viewM === todayM);
+  const keys = Object.keys(days).sort(), last = keys[keys.length - 1];
+  $('next').disabled = locked || !last || (viewY * 12 + viewM) >= (+last.slice(0, 4) * 12 + (+last.slice(5, 7) - 1));
+  document.querySelectorAll('.day.av').forEach(b => b.onclick = () => {
+    if (stage !== 'pick') return;
+    picked = b.dataset.k; slotIdx = null; $('pickmsg').classList.remove('show'); cal(); slots();
+    if (window.matchMedia('(max-width:720px)').matches) $('slots').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+$('prev').onclick = () => { if (--viewM < 0) { viewM = 11; viewY--; } cal(); };
+$('next').onclick = () => { if (++viewM > 11) { viewM = 0; viewY++; } cal(); };
+
+function loadSlots(force) {
+  if (slotsPromise && !force) return slotsPromise;
+  slotsPromise = api('slots', { tz: tz }).then(r => { days = (r && r.days) || {}; slotsLoaded = true; cal(); return days; })
+    .catch(() => { slotsPromise = null; return null; });
+  return slotsPromise;
+}
+
+function slots() {
+  const box = $('slots');
+  if (!slotsLoaded) { box.innerHTML = '<div class="loading"><span class="spin"></span>Loading times…</div>'; return; }
+  const keys = Object.keys(days).sort();
+  if (!keys.length) { box.innerHTML = '<p class="empty">No times are open right now. Please check back soon.</p>'; return; }
+  if (!picked || !days[picked]) { box.innerHTML = '<p class="empty">Pick a day on the calendar to see times.</p>'; return; }
+  box.innerHTML = '<h3>' + dayLong(picked) + '</h3>' + days[picked].map((iso, i) =>
+    '<div class="slot' + (slotIdx === i ? ' sel' : '') + '"><button type="button" class="t" data-i="' + i + '">' + fmtTime(iso) + '</button><button type="button" class="c" data-i="' + i + '">Confirm</button></div>').join('');
+  box.querySelectorAll('.slot .t').forEach(b => b.onclick = () => { slotIdx = +b.dataset.i; slots(); });
+  box.querySelectorAll('.slot .c').forEach(b => b.onclick = () => book(b));
+}
+
+// ---------- step 1: phone + name -> form grows open in place ----------
+const digits = () => $('ph').value.replace(/\D/g, '');
+const phoneOk = () => digits().length >= 7;
+const s1ok = () => phoneOk() && $('fn').value.trim() && $('ln').value.trim();
+const person = () => ({ dial: String(CC[$('cc').value][2]), phone: digits(), firstName: $('fn').value.trim(), lastName: $('ln').value.trim() });
+let leadSent = '';
+function open() {
+  if (stage !== 's1') return;
+  stage = 's2';
+  $('form').classList.add('open');
+  loadSlots();
+  sendLead();
+}
+function sendLead() {
+  const p = person(), key = JSON.stringify(p);
+  if (key === leadSent) return;
+  leadSent = key;
+  api('lead', Object.assign({ variant: VARIANT }, p)).then(r => { if (r && r.contactId) contactId = r.contactId; }).catch(() => { leadSent = ''; });
+}
+$('ph').addEventListener('input', () => { $('phbox').classList.remove('pulse', 'bad'); $('ph').value = $('ph').value.replace(/[^\d\s()+.-]/g, ''); });
+['fn', 'ln', 'em', 'big'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('bad')));
+$('ok').addEventListener('change', () => { tick(); $('gok').classList.remove('badf'); });
+['ph', 'fn', 'ln'].forEach(id => $(id).addEventListener('blur', () => setTimeout(() => {
+  const a = document.activeElement && document.activeElement.id;
+  if (['ph', 'fn', 'ln', 'cc'].includes(a) || !s1ok()) return;
+  if (stage === 's1') open(); else sendLead();
+}, 0)));
+
+function mark1() {
+  let bad = false;
+  if (!phoneOk()) { $('phbox').classList.add('bad'); bad = true; }
+  ['fn', 'ln'].forEach(id => { if (!$(id).value.trim()) { $(id).classList.add('bad'); bad = true; } });
+  return !bad;
+}
+function mark2() {
+  let bad = false;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('em').value.trim())) { $('em').classList.add('bad'); bad = true; }
+  if (!$('big').value.trim()) { $('big').classList.add('bad'); bad = true; }
+  [['gcap', 'cap'], ['gtl', 'tl']].forEach(([g, n]) => { if (!document.querySelector('input[name=' + n + ']:checked')) { $(g).classList.add('badf'); bad = true; } });
+  if (!$('ok').checked) { $('gok').classList.add('badf'); bad = true; }
+  return !bad;
+}
+const btnHtml = $('go').innerHTML;
+function busy(b, on) { b.disabled = on; b.innerHTML = on ? '<span class="spin"></span>Please wait…' : btnHtml; }
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('formmsg').classList.remove('show');
+  if (stage === 's1') { if (mark1()) open(); return; }
+  if (!mark1() || !mark2()) { const b = document.querySelector('.bad,.badf'); b && b.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const cap = document.querySelector('input[name=cap]:checked').value, tl = document.querySelector('input[name=tl]:checked').value;
+  const email = $('em').value.trim().toLowerCase();
+  busy($('go'), true);
+  let r = null;
+  try {
+    r = await api('answers', Object.assign({ contactId: contactId, email: email, capital: cap, timeline: tl, question: $('big').value.trim(), variant: VARIANT, test: TEST }, person()));
+  } catch (err) { r = null; }
+  if (!r || !r.ok) { busy($('go'), false); $('formmsg').classList.add('show'); return; }
+  contactId = r.contactId || contactId;
+  if (r.dq) { leave('Thanks, ' + $('fn').value.trim() + '!', 'Taking you to our free training…', TRAINING + '?email=' + encodeURIComponent(email)); return; }
+  busy($('go'), false);
+  toPick();
+};
+
+function toPick() {
+  stage = 'pick';
+  $('form').classList.add('hide'); $('pick').classList.remove('hide'); $('right').classList.remove('locked'); $('main').classList.add('picking');
+  $('s1').className = ''; $('s2').className = 'on';
+  const ready = () => {
+    const keys = Object.keys(days).sort();
+    if (!picked && keys.length) { picked = keys[0]; viewY = +picked.slice(0, 4); viewM = +picked.slice(5, 7) - 1; }
+    cal(); slots();
+  };
+  ready();
+  if (!slotsLoaded) loadSlots().then(ready);
+  $('steps').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('back').onclick = () => {
+  stage = 's2'; slotIdx = null;
+  $('pick').classList.add('hide'); $('form').classList.remove('hide'); $('right').classList.add('locked'); $('main').classList.remove('picking');
+  $('s1').className = 'on'; $('s2').className = ''; cal();
+};
+
+async function book(btn) {
+  const iso = days[picked][slotIdx];
+  $('pickmsg').classList.remove('show');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  let r = null;
+  try { r = await api('book', { contactId: contactId, start: iso, name: ($('fn').value.trim() + ' ' + $('ln').value.trim()).trim(), variant: VARIANT }); } catch (e) { r = null; }
+  if (r && r.ok) {
+    const p = person(), q = new URLSearchParams({ source: 'calendar', email: $('em').value.trim().toLowerCase(), phone: '+' + p.dial + p.phone, first_name: p.firstName, last_name: p.lastName });
+    leave("You're booked, " + p.firstName + '!', dayLong(picked) + ' at ' + fmtTime(iso), CONFIRM + '?' + q.toString());
+    return;
+  }
+  const taken = r && r.error === 'taken';
+  $('pickmsg').textContent = taken ? 'Sorry, that time was just taken. Please pick another time.' : 'Something went wrong. Please try again.';
+  $('pickmsg').classList.add('show');
+  if (taken) { slotIdx = null; await loadSlots(true); if (!days[picked]) picked = Object.keys(days).sort()[0] || null; cal(); }
+  slots();
+}
+
+function leave(h, p, url) {
+  $('byeh').textContent = h; $('byep').textContent = p;
+  $('main').classList.add('hide'); $('steps').classList.add('hide'); $('bye').classList.remove('hide');
+  goTo(url);
+}
+
+cal();
+}
+</script>
+</body>
+</html>

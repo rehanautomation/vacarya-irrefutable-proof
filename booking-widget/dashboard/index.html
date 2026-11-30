@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Booking Widget Dashboard | Vacarya</title>
+<link rel="icon" href="https://hostvacarya.com/wp-content/uploads/2025/10/vacarya-favicon-light-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0096D1;--navy:#062F65;--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--soft:#e6f6fc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f8fafc;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:24px;color:var(--navy);margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;color:var(--ink);min-height:40px}
+.tabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:28px;line-height:1.1;color:var(--navy)}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi small{display:block;font-size:12px;color:var(--blue);margin-top:4px;font-weight:600}
+.funnel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:22px}
+.bar{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar div{background:var(--soft);border-radius:6px;height:22px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:600;background:#fafafa}
+.scroll{overflow-x:auto}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:110px 1fr 48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Booking widget</h1>
+  <p class="sub" id="sub">Loading…</p>
+  <div class="tabs" id="tabs"><button data-d="1">Today</button><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="0">All time</button></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="funnel" id="funnel"></div>
+  <div class="scroll"><table><thead><tr><th>Day (Toronto)</th><th>Gave phone</th><th>Answered</th><th>Good</th><th>DQ</th><th>Booked</th><th>Left after phone</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note">Counts come from the n8n data table "Booking widget events". Test leads (?test=1) are left out. "Left after phone" = gave phone + name but never answered the questions.</p>
+</div>
+<script>
+{
+const API = 'https://stayvacarya.app.n8n.cloud/webhook/booking-widget/stats';
+const $ = id => document.getElementById(id);
+let data = {}, range = 7;
+const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '-';
+const dayKey = off => { const p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(Date.now() - off * 864e5)).forEach(x => p[x.type] = x.value); return p.year + '-' + p.month + '-' + p.day; };
+function render() {
+  const keys = Object.keys(data).sort().reverse();
+  const from = range ? dayKey(range - 1) : '0000';
+  const use = keys.filter(k => k >= from);
+  const t = { started: 0, good: 0, dq: 0, booked: 0 };
+  use.forEach(k => Object.keys(t).forEach(x => t[x] += data[k][x] || 0));
+  const answered = t.good + t.dq, left = Math.max(0, t.started - answered);
+  $('kpis').innerHTML = [
+    ['Gave phone', t.started, ''], ['Answered', answered, pct(answered, t.started) + ' of phones'],
+    ['Good leads', t.good, pct(t.good, answered) + ' of answered'], ['Booked', t.booked, pct(t.booked, t.good) + ' of good'],
+    ['Left after phone', left, pct(left, t.started) + ' of phones']
+  ].map(k => '<div class="kpi"><span>' + k[0] + '</span><b>' + k[1] + '</b><small>' + k[2] + '</small></div>').join('');
+  const max = Math.max(1, t.started);
+  $('funnel').innerHTML = [['Gave phone', t.started], ['Answered', answered], ['Good lead', t.good], ['Booked', t.booked]]
+    .map(r => '<div class="bar"><span>' + r[0] + '</span><div><i style="width:' + (100 * r[1] / max) + '%"></i></div><em>' + r[1] + '</em></div>').join('');
+  $('rows').innerHTML = use.length ? use.map(k => { const d = data[k], a = (d.good || 0) + (d.dq || 0);
+    return '<tr><td>' + k + '</td><td>' + d.started + '</td><td>' + a + '</td><td>' + d.good + '</td><td>' + d.dq + '</td><td>' + d.booked + '</td><td>' + Math.max(0, d.started - a) + '</td></tr>'; }).join('')
+    : '<tr><td colspan="7" style="text-align:left;color:#6b7280">No leads yet in this range.</td></tr>';
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; range = +b.dataset.d; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); render(); };
+fetch(API).then(r => r.json()).then(r => { data = r.days || {}; $('sub').textContent = 'Updated ' + new Date(r.at || Date.now()).toLocaleString(); render(); })
+  .catch(() => { $('sub').textContent = 'Could not load numbers. Refresh to try again.'; });
+}
+</script>
+</body>
+</html>
