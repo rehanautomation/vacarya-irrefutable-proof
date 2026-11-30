@@ -277,7 +277,7 @@ const digits = () => $('ph').value.replace(/\D/g, '');
 const phoneOk = () => digits().length >= 7;
 const s1ok = () => phoneOk() && $('fn').value.trim() && $('ln').value.trim();
 const person = () => ({ dial: String(CC[$('cc').value][2]), phone: digits(), firstName: $('fn').value.trim(), lastName: $('ln').value.trim() });
-let leadSent = '';
+let leadSent = '', isTestLead = false;
 function open() {
   if (stage !== 's1') return;
   stage = 's2';
@@ -289,7 +289,7 @@ function sendLead() {
   const p = person(), key = JSON.stringify(p);
   if (key === leadSent) return;
   leadSent = key;
-  api('lead', Object.assign({ variant: VARIANT }, p)).then(r => { if (r && r.contactId) contactId = r.contactId; }).catch(() => { leadSent = ''; });
+  api('lead', Object.assign({ variant: VARIANT }, p)).then(r => { if (r && r.contactId) contactId = r.contactId; if (r && r.test) isTestLead = true; }).catch(() => { leadSent = ''; });
 }
 $('ph').addEventListener('input', () => { $('phbox').classList.remove('pulse', 'bad'); $('ph').value = $('ph').value.replace(/[^\d\s()+.-]/g, ''); });
 ['fn', 'ln', 'em', 'big'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('bad')));
@@ -331,7 +331,8 @@ $('form').onsubmit = async e => {
   } catch (err) { r = null; }
   if (!r || !r.ok) { busy($('go'), false); $('formmsg').classList.add('show'); return; }
   contactId = r.contactId || contactId;
-  if (r.dq) { leave('Thanks, ' + $('fn').value.trim() + '!', 'Taking you to our free training…', TRAINING + '?email=' + encodeURIComponent(email)); return; }
+  if (r.test) isTestLead = true;
+  if (r.dq) { leave('Thanks, ' + $('fn').value.trim() + '!', 'Taking you to our free training…', isTestLead ? TRAINING : TRAINING + '?email=' + encodeURIComponent(email)); return; }
   busy($('go'), false);
   toPick();
 };
@@ -363,7 +364,8 @@ async function book(btn) {
   try { r = await api('book', { contactId: contactId, start: iso, name: ($('fn').value.trim() + ' ' + $('ln').value.trim()).trim(), variant: VARIANT }); } catch (e) { r = null; }
   if (r && r.ok) {
     const p = person(), q = new URLSearchParams({ source: 'calendar', email: $('em').value.trim().toLowerCase(), phone: '+' + p.dial + p.phone, first_name: p.firstName, last_name: p.lastName });
-    leave("You're booked, " + p.firstName + '!', dayLong(picked) + ' at ' + fmtTime(iso), CONFIRM + '?' + q.toString());
+    // test lead: no source=calendar / email, so the confirmation page fires no tracking
+    leave("You're booked, " + p.firstName + '!', dayLong(picked) + ' at ' + fmtTime(iso), (isTestLead || r.test) ? CONFIRM : CONFIRM + '?' + q.toString());
     return;
   }
   const taken = r && r.error === 'taken';
