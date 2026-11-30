@@ -37,8 +37,20 @@ input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;bac
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .phone{display:flex;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);transition:border-color .15s,box-shadow .15s}
 .phone:focus-within{border-color:#374151;box-shadow:0 0 0 1px #374151}
-.ccw{position:relative;display:flex;align-items:center;gap:4px;padding:0 10px;border-right:1px solid var(--line);cursor:pointer;color:var(--txt);font-size:16px;flex:none}
-.ccw select{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px;width:100%}
+.ccw{display:flex;align-items:center;gap:6px;padding:0 10px;border:0;border-right:1px solid var(--line);background:transparent;cursor:pointer;color:var(--mute);flex:none;font:inherit;border-radius:8px 0 0 8px}
+.ccw:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.ccw img,.ccl img{width:20px;height:15px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08);display:block;flex:none}
+.ccw svg{transition:transform .15s}.ccw[aria-expanded=true] svg{transform:rotate(180deg)}
+.ccp{position:absolute;left:0;right:0;top:48px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px -10px rgba(15,23,42,.25);overflow:hidden}
+.ccs{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ccs svg{color:var(--faint);flex:none}
+.ccs input{border:0!important;box-shadow:none!important;background:transparent!important;height:32px!important;padding:0!important;font-size:15px!important}
+.ccl{max-height:232px;overflow-y:auto;margin:0;padding:4px 0;list-style:none}
+.ccl li{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;font-size:14px;color:var(--ink)}
+.ccl li span{color:var(--mute)}
+.ccl li:hover,.ccl li.hi{background:var(--soft)}
+.ccl li.on{font-weight:600}
+.ccl .none{color:var(--mute);cursor:default}
 .dial{display:flex;align-items:center;padding-left:12px;font-size:16px;color:var(--ink);flex:none}
 .phone input{border:0!important;box-shadow:none!important;background:transparent;height:42px;padding-left:6px}
 .pulse{animation:pulse 1.4s ease-in-out infinite}
@@ -119,11 +131,12 @@ input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;bac
 
         <div class="f">
           <div class="phone pulse" id="phbox">
-            <label class="ccw"><span id="flag"></span><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><select id="cc" aria-label="Country code"></select></label>
+            <button type="button" class="ccw" id="ccbtn" aria-label="Country code" aria-haspopup="listbox" aria-expanded="false"><img id="flag" alt=""><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
             <span class="dial" id="dial"></span>
             <input type="text" inputmode="tel" id="ph" placeholder="Phone number here" autocomplete="tel-national">
           </div>
           <div class="req">Please enter a valid phone number</div>
+          <div class="ccp hide" id="ccp"><div class="ccs"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.8"/><path d="M10.5 10.5L14 14"/></svg><input type="text" id="ccq" placeholder="Search" autocomplete="off" aria-label="Search country"></div><ul class="ccl" id="ccl" role="listbox"></ul></div>
         </div>
         <div class="row2">
           <div class="f"><input type="text" id="fn" placeholder="First name *" autocomplete="given-name"><div class="req">Required</div></div>
@@ -179,7 +192,21 @@ const TRAINING = 'https://vacaryastr.com/training';
 const CONFIRM = 'https://vacaryastr.com/call-confirmation';
 const CAP = ['Less than $40K', '$40K to $100K', '$100K to $250K', '$250K+'];
 const TIME = ['Within 30 days', '1 to 3 months', '3 to 6 months', 'Still exploring my options'];
-const CC = [['US','🇺🇸',1,'United States'],['CA','🇨🇦',1,'Canada'],['GB','🇬🇧',44,'United Kingdom'],['AU','🇦🇺',61,'Australia'],['NZ','🇳🇿',64,'New Zealand'],['AE','🇦🇪',971,'UAE'],['DE','🇩🇪',49,'Germany'],['FR','🇫🇷',33,'France'],['IE','🇮🇪',353,'Ireland'],['IN','🇮🇳',91,'India'],['PK','🇵🇰',92,'Pakistan'],['MX','🇲🇽',52,'Mexico'],['BR','🇧🇷',55,'Brazil'],['SG','🇸🇬',65,'Singapore'],['ZA','🇿🇦',27,'South Africa']];
+const CC = [
+  ['us',1,'United States',10,10],['ca',1,'Canada',10,10],['gb',44,'United Kingdom',10,10],['au',61,'Australia',9,9],['nz',64,'New Zealand',8,10],
+  ['ie',353,'Ireland',9,9],['ae',971,'United Arab Emirates',9,9],['sa',966,'Saudi Arabia',9,9],['qa',974,'Qatar',8,8],['kw',965,'Kuwait',8,8],
+  ['bh',973,'Bahrain',8,8],['om',968,'Oman',8,8],['il',972,'Israel',9,9],['de',49,'Germany',10,11],['fr',33,'France',9,9],
+  ['es',34,'Spain',9,9],['it',39,'Italy',9,10],['nl',31,'Netherlands',9,9],['be',32,'Belgium',8,9],['ch',41,'Switzerland',9,9],
+  ['at',43,'Austria',10,13],['se',46,'Sweden',7,9],['no',47,'Norway',8,8],['dk',45,'Denmark',8,8],['fi',358,'Finland',9,10],
+  ['pt',351,'Portugal',9,9],['pl',48,'Poland',9,9],['gr',30,'Greece',10,10],['ro',40,'Romania',9,9],['cz',420,'Czech Republic',9,9],
+  ['hu',36,'Hungary',9,9],['tr',90,'Turkey',10,10],['ua',380,'Ukraine',9,9],['in',91,'India',10,10],['pk',92,'Pakistan',10,10],
+  ['bd',880,'Bangladesh',10,10],['lk',94,'Sri Lanka',9,9],['sg',65,'Singapore',8,8],['my',60,'Malaysia',9,10],['ph',63,'Philippines',10,10],
+  ['th',66,'Thailand',9,9],['id',62,'Indonesia',9,12],['vn',84,'Vietnam',9,9],['hk',852,'Hong Kong',8,8],['tw',886,'Taiwan',9,9],
+  ['jp',81,'Japan',10,10],['kr',82,'South Korea',9,10],['cn',86,'China',11,11],['za',27,'South Africa',9,9],['ng',234,'Nigeria',10,10],
+  ['ke',254,'Kenya',9,9],['gh',233,'Ghana',9,9],['eg',20,'Egypt',10,10],['mx',52,'Mexico',10,10],['br',55,'Brazil',10,11],
+  ['ar',54,'Argentina',10,10],['cl',56,'Chile',9,9],['co',57,'Colombia',10,10],['pe',51,'Peru',9,9],['pr',1,'Puerto Rico',10,10],
+  ['jm',1,'Jamaica',10,10],['bs',1,'Bahamas',10,10],['do',1,'Dominican Republic',10,10]
+];
 
 const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
@@ -202,7 +229,8 @@ function goTo(url) {
   tell({ type: 'redirect', url: url });
   setTimeout(function () { try { window.top.location.href = url; } catch (e) {} }, 1500);
 }
-if (embedded && 'ResizeObserver' in window) new ResizeObserver(function () { tell({ type: 'height', h: Math.ceil(document.documentElement.scrollHeight) }); }).observe(document.body);
+// height = the card itself (the page's own height never shrinks inside an iframe)
+if (embedded && 'ResizeObserver' in window) { const wrap = document.querySelector('.wrap'); new ResizeObserver(function () { tell({ type: 'height', h: Math.ceil(wrap.getBoundingClientRect().height) + 2 }); }).observe(wrap); }
 
 // ---------- questions ----------
 const opts = (name, arr) => arr.map(t => '<label class="opt"><input type="radio" name="' + name + '" value="' + t + '"> ' + t + '</label>').join('');
@@ -214,11 +242,35 @@ document.querySelectorAll('.opt input[type=radio]').forEach(r => r.addEventListe
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Toronto';
 $('tz').innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13"/></svg>';
 $('tz').appendChild(document.createTextNode(tz.replace(/_/g, ' ')));
-$('cc').innerHTML = CC.map((c, i) => '<option value="' + i + '">' + c[1] + ' ' + c[3] + ' +' + c[2] + '</option>').join('');
-const guess = /Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal|Regina|St_Johns/.test(tz) ? 1 : /London/.test(tz) ? 2 : /Australia/.test(tz) ? 3 : /Auckland/.test(tz) ? 4 : /Dubai/.test(tz) ? 5 : /Berlin/.test(tz) ? 6 : /Paris/.test(tz) ? 7 : /Dublin/.test(tz) ? 8 : /Kolkata|Calcutta/.test(tz) ? 9 : /Karachi/.test(tz) ? 10 : /Mexico/.test(tz) ? 11 : /Sao_Paulo/.test(tz) ? 12 : /Singapore/.test(tz) ? 13 : /Johannesburg/.test(tz) ? 14 : 0;
-const showCC = () => { const c = CC[$('cc').value]; $('flag').textContent = c[1]; $('dial').textContent = '+' + c[2]; };
-$('cc').addEventListener('change', () => { showCC(); $('ph').focus(); });
-$('cc').value = guess; showCC();
+const flagUrl = iso => 'https://flagcdn.com/w40/' + iso + '.png';
+const TZC = [[/Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Montreal|Regina|St_Johns/,'ca'],[/London/,'gb'],[/Australia/,'au'],[/Auckland/,'nz'],[/Dublin/,'ie'],[/Dubai/,'ae'],[/Riyadh/,'sa'],[/Qatar/,'qa'],[/Berlin/,'de'],[/Paris/,'fr'],[/Madrid/,'es'],[/Rome/,'it'],[/Amsterdam/,'nl'],[/Zurich/,'ch'],[/Kolkata|Calcutta/,'in'],[/Karachi/,'pk'],[/Singapore/,'sg'],[/Manila/,'ph'],[/Johannesburg/,'za'],[/Lagos/,'ng'],[/Mexico/,'mx'],[/Sao_Paulo/,'br'],[/Puerto_Rico/,'pr'],[/Jamaica/,'jm']];
+let cc = CC[0];
+{ const hit = TZC.find(x => x[0].test(tz)); if (hit) cc = CC.find(c => c[0] === hit[1]) || CC[0]; }
+const showCC = () => { $('flag').src = flagUrl(cc[0]); $('flag').alt = cc[2]; $('dial').textContent = '+' + cc[1]; };
+showCC();
+let ccHi = 0, ccList = CC;
+function ccRender() {
+  const q = $('ccq').value.trim().toLowerCase().replace(/^\+/, '');
+  ccList = !q ? CC : CC.filter(c => c[2].toLowerCase().includes(q) || String(c[1]).startsWith(q) || c[0] === q);
+  ccHi = Math.min(ccHi, Math.max(0, ccList.length - 1));
+  $('ccl').innerHTML = ccList.length ? ccList.map((c, i) => '<li role="option" data-i="' + i + '" class="' + (i === ccHi ? 'hi ' : '') + (c === cc ? 'on' : '') + '"><img src="' + flagUrl(c[0]) + '" alt="" loading="lazy">' + c[2] + ' <span>+' + c[1] + '</span></li>').join('') : '<li class="none">No country found</li>';
+}
+function ccOpen(on) {
+  $('ccp').classList.toggle('hide', !on); $('ccbtn').setAttribute('aria-expanded', on ? 'true' : 'false');
+  if (on) { $('ccq').value = ''; ccHi = Math.max(0, CC.indexOf(cc)); ccRender(); $('ccq').focus(); const h = $('ccl').querySelector('.hi'); h && h.scrollIntoView({ block: 'nearest' }); }
+}
+function ccPick(c) { if (c) { cc = c; showCC(); } ccOpen(false); $('ph').focus(); check1(); }
+$('ccbtn').onclick = () => ccOpen($('ccp').classList.contains('hide'));
+$('ccq').addEventListener('input', () => { ccHi = 0; ccRender(); });
+$('ccq').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); ccHi = Math.min(ccHi + 1, ccList.length - 1); ccRender(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); ccHi = Math.max(ccHi - 1, 0); ccRender(); }
+  else if (e.key === 'Enter') { e.preventDefault(); ccPick(ccList[ccHi]); }
+  else if (e.key === 'Escape') { ccOpen(false); $('ccbtn').focus(); }
+  const h = $('ccl').querySelector('.hi'); h && h.scrollIntoView({ block: 'nearest' });
+});
+$('ccl').addEventListener('mousedown', e => { const li = e.target.closest('li[data-i]'); if (li) { e.preventDefault(); ccPick(ccList[+li.dataset.i]); } });
+document.addEventListener('mousedown', e => { if (!$('ccp').classList.contains('hide') && !e.target.closest('#ccp,#ccbtn')) ccOpen(false); });
 
 // ---------- calendar ----------
 const pad = n => String(n).padStart(2, '0');
@@ -273,32 +325,43 @@ function slots() {
 }
 
 // ---------- step 1: phone + name -> form grows open in place ----------
-const digits = () => $('ph').value.replace(/\D/g, '');
-const phoneOk = () => digits().length >= 7;
+const digits = () => { let d = $('ph').value.replace(/\D/g, ''); if (cc[1] === 1 && d.length === 11 && d[0] === '1') d = d.slice(1); else if (cc[1] !== 1) d = d.replace(/^0+/, ''); return d; };
+// phone is "done" when it has the full number of digits for that country
+const phoneOk = () => { const n = digits().length; return n >= cc[3] && n <= cc[4]; };
 const s1ok = () => phoneOk() && $('fn').value.trim() && $('ln').value.trim();
-const person = () => ({ dial: String(CC[$('cc').value][2]), phone: digits(), firstName: $('fn').value.trim(), lastName: $('ln').value.trim() });
-let leadSent = '', isTestLead = false;
+const person = () => ({ dial: String(cc[1]), phone: digits(), firstName: $('fn').value.trim(), lastName: $('ln').value.trim() });
+let leadSent = '', isTestLead = false, leadTimer = null;
 function open() {
   if (stage !== 's1') return;
   stage = 's2';
   $('form').classList.add('open');
   loadSlots();
-  sendLead();
+  queueLead();
 }
 function sendLead() {
+  clearTimeout(leadTimer);
+  if (!s1ok()) return;
   const p = person(), key = JSON.stringify(p);
   if (key === leadSent) return;
   leadSent = key;
   api('lead', Object.assign({ variant: VARIANT }, p)).then(r => { if (r && r.contactId) contactId = r.contactId; if (r && r.test) isTestLead = true; }).catch(() => { leadSent = ''; });
 }
-$('ph').addEventListener('input', () => { $('phbox').classList.remove('pulse', 'bad'); $('ph').value = $('ph').value.replace(/[^\d\s()+.-]/g, ''); });
-['fn', 'ln', 'em', 'big'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('bad')));
+// names may still be mid-typing when the form opens: save after a short pause, or when they leave the box
+function queueLead() { clearTimeout(leadTimer); leadTimer = setTimeout(sendLead, 2500); }
+// opens the moment all 3 are there: names after the 1st letter, phone once it is a full number
+function check1() { if (!s1ok()) return; if (stage === 's1') open(); else queueLead(); }
+$('ph').addEventListener('input', () => {
+  $('phbox').classList.remove('pulse', 'bad');
+  let v = $('ph').value.replace(/[^\d\s()+.-]/g, '');
+  const max = cc[4] + (cc[1] === 1 ? 1 : 2);
+  let n = 0; v = v.split('').filter(ch => !/\d/.test(ch) || ++n <= max).join('');
+  $('ph').value = v;
+  check1();
+});
+['fn', 'ln'].forEach(id => $(id).addEventListener('input', () => { $(id).classList.remove('bad'); check1(); }));
+['em', 'big'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('bad')));
 $('ok').addEventListener('change', () => { tick(); $('gok').classList.remove('badf'); });
-['ph', 'fn', 'ln'].forEach(id => $(id).addEventListener('blur', () => setTimeout(() => {
-  const a = document.activeElement && document.activeElement.id;
-  if (['ph', 'fn', 'ln', 'cc'].includes(a) || !s1ok()) return;
-  if (stage === 's1') open(); else sendLead();
-}, 0)));
+['ph', 'fn', 'ln'].forEach(id => $(id).addEventListener('blur', () => { if (stage !== 's1') sendLead(); }));
 
 function mark1() {
   let bad = false;
