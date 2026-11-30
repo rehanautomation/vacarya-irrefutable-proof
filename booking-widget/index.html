@@ -455,6 +455,20 @@ function leave(h, p, url) {
   goTo(url);
 }
 
+// count a scheduler view: once a day per browser, when the box is on screen (never in test mode)
+(function () {
+  if (TEST) return;
+  const k = 'vb_view_' + new Date().toISOString().slice(0, 10);
+  try { if (localStorage.getItem(k)) return; } catch (e) {}
+  const send = () => {
+    try { localStorage.setItem(k, '1'); } catch (e) {}
+    fetch(API + 'view', { method: 'POST', body: new URLSearchParams({ d: JSON.stringify({ variant: VARIANT }) }), keepalive: true }).catch(() => {});
+  };
+  if (!('IntersectionObserver' in window)) { send(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); send(); } }, { threshold: 0.3 });
+  io.observe(document.querySelector('.card'));
+})();
+
 cal();
 }
 </script>
