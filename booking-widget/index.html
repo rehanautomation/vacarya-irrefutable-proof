@@ -225,6 +225,18 @@ const embedded = window.parent !== window;
 const TEST = qs.get('test') === '1';
 const VARIANT = TEST ? 'test' : ((qs.get('v') || 'bk2').replace(/[^\w-]/g, '').slice(0, 20) || 'bk2');
 if (!embedded) document.body.classList.add('standalone');
+// ad tracking from the parent page (embed.js passes _fbp/_fbc/_url/_ref + the page's own URL params)
+const TRK = (() => {
+  const t = {}, g = k => (qs.get(k) || '').slice(0, 500);
+  t.fbp = g('_fbp'); t.fbc = g('_fbc'); t.fbclid = g('fbclid');
+  t.url = g('_url') || (embedded ? document.referrer : location.href); t.ref = g('_ref');
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'].forEach(k => { if (g(k)) t[k] = g(k); });
+  if (!embedded) { const ck = n => (document.cookie.match('(^|; )' + n + '=([^;]*)') || [])[2] || ''; t.fbp = t.fbp || ck('_fbp'); t.fbc = t.fbc || ck('_fbc'); }
+  if (!t.fbc && t.fbclid) t.fbc = 'fb.1.' + Date.now() + '.' + t.fbclid;
+  return t;
+})();
+// browser pixel on the parent page, same event_id as the server (Meta dedups the pair)
+const pixel = (event, id) => { if (id) tell({ type: 'pixel', event: event, id: id }); };
 if (TEST) $('testbar').classList.remove('hide');
 
 // ---------- talk to n8n ----------
@@ -355,7 +367,7 @@ function sendLead() {
   const p = person(), key = JSON.stringify(p);
   if (key === leadSent) return;
   leadSent = key;
-  api('lead', Object.assign({ variant: VARIANT }, p)).then(r => { if (r && r.contactId) contactId = r.contactId; if (r && r.test) isTestLead = true; }).catch(() => { leadSent = ''; });
+  api('lead', Object.assign({ variant: VARIANT, trk: TRK }, p)).then(r => { if (r && r.contactId) contactId = r.contactId; if (r && r.test) isTestLead = true; }).catch(() => { leadSent = ''; });
 }
 // names may still be mid-typing when the form opens: save after a short pause, or when they leave the box
 function queueLead() { clearTimeout(leadTimer); leadTimer = setTimeout(sendLead, 2500); }
@@ -401,10 +413,11 @@ $('form').onsubmit = async e => {
   busy($('go'), true);
   let r = null;
   try {
-    r = await api('answers', Object.assign({ contactId: contactId, email: email, capital: cap, timeline: tl, question: $('big').value.trim(), variant: VARIANT, test: TEST }, person()));
+    r = await api('answers', Object.assign({ contactId: contactId, email: email, capital: cap, timeline: tl, question: $('big').value.trim(), variant: VARIANT, test: TEST, trk: TRK }, person()));
   } catch (err) { r = null; }
   if (!r || !r.ok) { busy($('go'), false); $('formmsg').classList.add('show'); return; }
   contactId = r.contactId || contactId;
+  if (!r.dq && r.eventId) pixel('SubmitApplication', r.eventId);
   if (r.test) isTestLead = true;
   if (r.dq) { leave('Thanks, ' + $('fn').value.trim() + '!', 'Taking you to our free training…', isTestLead ? TRAINING : TRAINING + '?email=' + encodeURIComponent(email)); return; }
   busy($('go'), false);
@@ -435,11 +448,12 @@ async function book(btn) {
   $('pickmsg').classList.remove('show');
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
   let r = null;
-  try { r = await api('book', { contactId: contactId, start: iso, name: ($('fn').value.trim() + ' ' + $('ln').value.trim()).trim(), variant: VARIANT }); } catch (e) { r = null; }
+  try { r = await api('book', Object.assign({ contactId: contactId, start: iso, name: ($('fn').value.trim() + ' ' + $('ln').value.trim()).trim(), email: $('em').value.trim().toLowerCase(), variant: VARIANT, trk: TRK }, person())); } catch (e) { r = null; }
   if (r && r.ok) {
     const p = person(), q = new URLSearchParams({ source: 'calendar', email: $('em').value.trim().toLowerCase(), phone: '+' + p.dial + p.phone, first_name: p.firstName, last_name: p.lastName });
     // test lead: no source=calendar / email, so the confirmation page fires no tracking
-    leave("You're booked, " + p.firstName + '!', dayLong(picked) + ' at ' + fmtTime(iso), (isTestLead || r.test) ? CONFIRM : CONFIRM + '?' + q.toString());
+    if (r.eventId) pixel('Schedule', r.eventId);
+    leave("You're booked, " + p.firstName + '!', dayLong(picked) + ' at ' + fmtTime(iso), (isTestLead || r.test) ? CONFIRM : CONFIRM + '?' + q.toString(), 700);
     return;
   }
   const taken = r && r.error === 'taken';
@@ -449,10 +463,10 @@ async function book(btn) {
   slots();
 }
 
-function leave(h, p, url) {
+function leave(h, p, url, wait) {
   $('byeh').textContent = h; $('byep').textContent = p;
   $('main').classList.add('hide'); $('steps').classList.add('hide'); $('bye').classList.remove('hide');
-  goTo(url);
+  setTimeout(() => goTo(url), wait || 0);
 }
 
 // count a scheduler view: once a day per browser, when the box is on screen (never in test mode)
