@@ -13,7 +13,11 @@
    Step 1 phone + name -> form grows open in place (email + questions) -> Continue
    -> bad lead: /training | good lead: pick a time -> GHL Strategy Call calendar -> /call-confirmation */
 :root{color-scheme:light;--blue:#0096D1;--navy:#062F65;--ink:#111827;--txt:#374151;--mute:#6b7280;--faint:#9ca3af;--line:#e5e7eb;--field:#f9fafb;--soft:#e6f6fc}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+/* no browser chrome: no tap flash, no focus rings, no native radios/checkboxes */
+button,input,textarea,select,a,label{-webkit-tap-highlight-color:transparent;outline:none}
+button:focus,button:focus-visible,a:focus,a:focus-visible,label:focus{outline:none;box-shadow:none}
+::selection{background:#cceefa;color:inherit}
 html,body{margin:0;background:transparent}
 body{color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body.standalone{background:#f8fafc}
@@ -38,7 +42,6 @@ input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;bac
 .phone{display:flex;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);transition:border-color .15s,box-shadow .15s}
 .phone:focus-within{border-color:#374151;box-shadow:0 0 0 1px #374151}
 .ccw{display:flex;align-items:center;gap:6px;padding:0 10px;border:0;border-right:1px solid var(--line);background:transparent;cursor:pointer;color:var(--mute);flex:none;font:inherit;border-radius:8px 0 0 8px}
-.ccw:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .ccw img,.ccl img{width:20px;height:15px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08);display:block;flex:none}
 .ccw svg{transition:transform .15s}.ccw[aria-expanded=true] svg{transform:rotate(180deg)}
 .ccp{position:absolute;left:0;right:0;top:48px;z-index:20;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px -10px rgba(15,23,42,.25);overflow:hidden}
@@ -64,7 +67,15 @@ input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;bac
 .q{font-weight:500;font-size:14px;color:var(--ink);margin:2px 0 8px}
 .q b{color:#ef4444;font-weight:500}
 .opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:14px;background:#fff;transition:border-color .15s,background .15s}
-.opt:hover{border-color:#9ca3af}.opt input{accent-color:var(--blue);width:16px;height:16px;margin:0;flex:none}
+.opt:hover{border-color:#9ca3af}
+.opt input{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin:0;flex:none;border:1.5px solid #9ca3af;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;transition:border-color .15s}
+.opt input[type=checkbox]{border-radius:4px}
+.opt input::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);transform:scale(0);transition:transform .12s}
+.opt input[type=checkbox]::after{width:10px;height:6px;border-radius:0;background:none;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) scale(0);margin-top:-2px}
+.opt input:checked{border-color:var(--blue)}
+.opt input[type=checkbox]:checked{background:var(--blue)}
+.opt input:checked::after{transform:scale(1)}
+.opt input[type=checkbox]:checked::after{transform:rotate(-45deg) scale(1)}
 .opt.sel{border-color:var(--blue);background:var(--soft)}
 .grp.badf .opt{border-color:#fca5a5}
 .btn{width:100%;border:0;border-radius:6px;background:var(--blue);color:#fff;font:600 15px Inter,sans-serif;height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s}
