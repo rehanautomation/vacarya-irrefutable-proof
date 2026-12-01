@@ -127,6 +127,18 @@ input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;bac
 @media(max-width:380px){.left,.right{padding-left:16px;padding-right:16px}.day{width:36px;height:36px;font-size:15px}.row2{grid-template-columns:1fr;gap:0}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none;border-color:#374151}.more,.more>div{transition:none}}
 </style>
+<!-- Hyros universal script inside the box (Hyros can't read emails typed in an iframe from the parent page; their fix = script in the iframe).
+     ref_url = the parent page URL (fbclid / utm), tag = !vsl-application (same as the old /book form). -->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var ref = q.get('_url') || document.referrer || document.URL;
+  var s = document.createElement('script');
+  s.type = 'text/javascript';
+  s.src = 'https://214025.t.hyros.com/v1/lst/universal-script?ph=090d1dc68cf19c86d5236fcd0b0f16ab252da43e9a6462c1e4fb3c790e264ae2&tag=!vsl-application&ref_url=' + encodeURIComponent(ref);
+  document.head.appendChild(s);
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
