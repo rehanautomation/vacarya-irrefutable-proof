@@ -232,7 +232,7 @@ a{color:inherit;text-decoration:none}
         </article>
 
         <article class="card">
-          <div class="ch"><div><div class="t"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="7" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0M13.5 4a3 3 0 0 1 0 6M15 12.5a5 5 0 0 1 2.5 4"/></svg>Leads by quality <span class="info">i<span>Every contact, split by what happened: good lead (answered + qualified), DQ (Less than $40K or Still exploring), or left after phone (never answered).</span></span></div><div class="s">Good, disqualified and left-after-phone contacts over time.</div></div><div class="seg" data-for="leads"><button data-g="day" class="on">Day</button><button data-g="week">Week</button><button data-g="month">Month</button></div></div>
+          <div class="ch"><div><div class="t"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="7" r="3"/><path d="M2.5 16.5a5.5 5.5 0 0 1 11 0M13.5 4a3 3 0 0 1 0 6M15 12.5a5 5 0 0 1 2.5 4"/></svg>Leads by quality <span class="info">i<span>Every contact, split by what happened: good lead (answered + qualified), DQ (Less than $50K or Still exploring), or left after phone (never answered).</span></span></div><div class="s">Good, disqualified and left-after-phone contacts over time.</div></div><div class="seg" data-for="leads"><button data-g="day" class="on">Day</button><button data-g="week">Week</button><button data-g="month">Month</button></div></div>
           <div class="cb" id="leads"></div>
         </article>
 
@@ -242,7 +242,7 @@ a{color:inherit;text-decoration:none}
         </article>
 
         <article class="card">
-          <div class="ch"><div><div class="t"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="15" height="10" rx="2"/><circle cx="10" cy="10" r="2.2"/><path d="M5 10h.01M15 10h.01"/></svg>Capital available <span class="info">i<span>Answers to "how much capital would you have available". "Less than $40K" is a DQ.</span></span></div><div class="s">Scheduling cohort: what leads answered.</div></div></div>
+          <div class="ch"><div><div class="t"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="5" width="15" height="10" rx="2"/><circle cx="10" cy="10" r="2.2"/><path d="M5 10h.01M15 10h.01"/></svg>Capital available <span class="info">i<span>Answers to "how much capital would you have available". "Less than $50K" is a DQ.</span></span></div><div class="s">Scheduling cohort: what leads answered.</div></div></div>
           <div class="cb" id="capital"></div>
         </article>
 
@@ -279,7 +279,9 @@ const TZ = 'America/Toronto';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const C = { good: '#0096D1', dq: '#E8833A', left: '#7C6FD6', blue: '#0096D1', blue2: '#7FCBEA', blue3: '#CDEBF7' };
-const CAP = ['Less than $40K', '$40K to $100K', '$100K to $250K', '$250K+'];
+const CAP = ['Less than $50K', '$50K to $100K', '$100K to $250K', '$250K+'];
+// Nov 30 - Dec 1 answers used the $40K labels -> shown in the matching new bucket
+const CAP_OLD = { 'Less than $40K': 'Less than $50K', '$40K to $100K': '$50K to $100K' };
 const TL = ['Within 30 days', '1 to 3 months', '3 to 6 months', 'Still exploring my options'];
 const EMPTY_ICON = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>';
 let ALL = [], range = '30', variant = 'all', gran = { calls: 'day', leads: 'day' }, lastSync = null;
@@ -425,7 +427,7 @@ function render() {
 
   // Answers
   const ans = cur.filter(e => e.e === 'good' || e.e === 'dq');
-  hbars('capital', CAP, ans, e => e.cap, v => v === CAP[0]);
+  hbars('capital', CAP, ans, e => CAP_OLD[e.cap] || e.cap, v => v === CAP[0]);
   hbars('timeline', TL, ans, e => e.tl, v => v === TL[3]);
 
   // Closers

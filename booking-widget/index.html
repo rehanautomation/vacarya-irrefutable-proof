@@ -84,6 +84,7 @@ input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;bac
 .spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .small{font-size:12px;color:var(--txt);margin:16px 0 0;line-height:1.6}
+.small a{color:inherit;text-decoration:underline;text-underline-offset:2px;outline:none}.small a:hover{color:var(--blue,#0096D1)}
 .msg{display:none;font-size:13px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:8px 10px;margin:0 0 12px}
 .msg.show{display:block}
 .back{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;padding:0;margin-bottom:12px;display:flex;align-items:center;gap:4px}
@@ -176,7 +177,7 @@ input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;bac
 
         <div class="msg" id="formmsg">Something went wrong. Please try again.</div>
         <button class="btn" type="submit" id="go">Continue <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3l5 5-5 5"/></svg></button>
-        <p class="small">By entering your information, you consent to your data being saved by Vacarya and to being contacted about your call.</p>
+        <p class="small">By entering information, I agree to the <a href="https://vacaryastr.com/terms" target="_blank" rel="noopener">Terms</a> &amp; <a href="https://vacaryastr.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
       </form>
 
       <div id="pick" class="hide">
@@ -213,7 +214,7 @@ input:focus,textarea:focus{border-color:#374151;box-shadow:0 0 0 1px #374151;bac
 const API = 'https://stayvacarya.app.n8n.cloud/webhook/booking-widget/';
 const TRAINING = 'https://vacaryastr.com/training';
 const CONFIRM = 'https://vacaryastr.com/call-confirmation';
-const CAP = ['Less than $40K', '$40K to $100K', '$100K to $250K', '$250K+'];
+const CAP = ['Less than $50K', '$50K to $100K', '$100K to $250K', '$250K+'];
 const TIME = ['Within 30 days', '1 to 3 months', '3 to 6 months', 'Still exploring my options'];
 const CC = [
   ['us',1,'United States',10,10],['ca',1,'Canada',10,10],['gb',44,'United Kingdom',10,10],['au',61,'Australia',9,9],['nz',64,'New Zealand',8,10],
