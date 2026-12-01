@@ -389,7 +389,7 @@ function sendLead() {
   const p = person(), key = JSON.stringify(p);
   if (key === leadSent) return;
   leadSent = key;
-  api('lead', Object.assign({ variant: VARIANT, trk: TRK }, p)).then(r => { if (r && r.contactId) contactId = r.contactId; if (r && r.test) isTestLead = true; }).catch(() => { leadSent = ''; });
+  api('lead', Object.assign({ variant: VARIANT, trk: TRK, tz: tz }, p)).then(r => { if (r && r.contactId) contactId = r.contactId; if (r && r.test) isTestLead = true; }).catch(() => { leadSent = ''; });
 }
 // names may still be mid-typing when the form opens: save after a short pause, or when they leave the box
 function queueLead() { clearTimeout(leadTimer); leadTimer = setTimeout(sendLead, 2500); }
@@ -435,7 +435,7 @@ $('form').onsubmit = async e => {
   busy($('go'), true);
   let r = null;
   try {
-    r = await api('answers', Object.assign({ contactId: contactId, email: email, capital: cap, timeline: tl, question: $('big').value.trim(), variant: VARIANT, test: TEST, trk: TRK }, person()));
+    r = await api('answers', Object.assign({ contactId: contactId, email: email, capital: cap, timeline: tl, question: $('big').value.trim(), variant: VARIANT, test: TEST, trk: TRK, tz: tz }, person()));
   } catch (err) { r = null; }
   if (!r || !r.ok) { busy($('go'), false); $('formmsg').classList.add('show'); return; }
   contactId = r.contactId || contactId;
@@ -470,7 +470,7 @@ async function book(btn) {
   $('pickmsg').classList.remove('show');
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
   let r = null;
-  try { r = await api('book', Object.assign({ contactId: contactId, start: iso, name: ($('fn').value.trim() + ' ' + $('ln').value.trim()).trim(), email: $('em').value.trim().toLowerCase(), variant: VARIANT, trk: TRK }, person())); } catch (e) { r = null; }
+  try { r = await api('book', Object.assign({ contactId: contactId, start: iso, name: ($('fn').value.trim() + ' ' + $('ln').value.trim()).trim(), email: $('em').value.trim().toLowerCase(), variant: VARIANT, trk: TRK, tz: tz }, person())); } catch (e) { r = null; }
   if (r && r.ok) {
     const p = person(), q = new URLSearchParams({ source: 'calendar', email: $('em').value.trim().toLowerCase(), phone: '+' + p.dial + p.phone, first_name: p.firstName, last_name: p.lastName });
     // test lead: no source=calendar / email, so the confirmation page fires no tracking
